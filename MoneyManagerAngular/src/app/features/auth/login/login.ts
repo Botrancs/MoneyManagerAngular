@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,9 +16,9 @@ export class Login implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  isLoading = false;
-  errorMessage = '';
-  successMessage = '';
+  isLoading = signal(false);
+  errorMessage = signal('');
+  successMessage = signal('');
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -27,7 +27,7 @@ export class Login implements OnInit {
 
   ngOnInit(): void {
     if (this.route.snapshot.queryParamMap.get('registered') === 'true') {
-      this.successMessage = 'Sikeres regisztráció! Most már bejelentkezhetsz.';
+      this.successMessage.set('Successful registration! Now you can log in.');
     }
   }
 
@@ -37,20 +37,24 @@ export class Login implements OnInit {
       return;
     }
 
-    this.isLoading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     const { email, password } = this.loginForm.value;
 
     this.authService.login({ email: email!, password: password! }).subscribe({
       next: () => {
-        this.isLoading = false;
-        this.router.navigate(['/dashboard']);
+        this.isLoading.set(false);
+        this.successMessage.set('Successfull login!');
+        
+        setTimeout(() => {
+          this.router.navigate(['/categories']);
+        }, 1200);
       },
       error: (err) => {
-        this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Hibás e-mail-cím vagy jelszó!';
+        this.isLoading.set(false);
+        this.errorMessage.set(err.error?.error || err.error?.message || 'Invalid credentials!');
       }
     });
   }

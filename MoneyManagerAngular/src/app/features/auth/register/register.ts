@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 
@@ -15,38 +15,46 @@ export class Register {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  isLoading = false;
-  errorMessage = '';
+  isLoading = signal(false);
+  errorMessage = signal('');
+  successMessage = signal('');
 
   registerForm = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
+    name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required]],
     confirmPassword: ['', [Validators.required]]
-  }, { validators: this.passwordMatchValidator });
-
-  passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
-    const password = control.get('password')?.value;
-    const confirmPassword = control.get('confirmPassword')?.value;
-    return password === confirmPassword ? null : { passwordMismatch: true };
-  }
+  });
 
   onSubmit(): void {
-    const { name, email, password, confirmPassword} = this.registerForm.value;
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      return;
+    }
 
-    this.authService.register({ 
-      name: name!, 
-      email: email!, 
-      password: password!, 
-      confirm: confirmPassword! 
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    const { name, email, password, confirmPassword } = this.registerForm.value;
+
+    this.authService.register({
+      name: name!,
+      email: email!,
+      password: password!,
+      confirm: confirmPassword!
     }).subscribe({
       next: () => {
-        this.isLoading = false;
-        this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
+        this.isLoading.set(false);
+        this.successMessage.set('Successful registration!');
+
+        setTimeout(() => {
+          this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
+        }, 1200);
       },
       error: (err) => {
-        this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Hiba történt a regisztráció során.';
+        this.isLoading.set(false);
+        this.errorMessage.set(err.error?.error || err.error?.message || 'Error during registration!');
       }
     });
   }
