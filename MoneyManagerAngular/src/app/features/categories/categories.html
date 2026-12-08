@@ -38,7 +38,7 @@
     <div class="row g-4">
       <div class="col-12 col-lg-6">
         <div class="card shadow-sm h-100 border-0 bg-body-tertiary">
-          <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center py-3">
+          <div class="card-header bg-secondary-subtle border-bottom d-flex justify-content-between align-items-center py-3">
             <h5 class="mb-0 fw-bold text-danger d-flex align-items-center gap-2">
               <i class="bi bi-arrow-down-circle-fill"></i> Expense Categories
               <span class="badge bg-danger rounded-pill">{{ expenseCategories().length }}</span>
@@ -53,7 +53,7 @@
             </button>
           </div>
 
-          <div class="card-body">
+          <div class="card-body bg-secondary-subtle">
             @if (expenseCategories().length === 0) {
               <div class="text-center text-body-secondary py-4">
                 <i class="bi bi-inbox fs-1 d-block mb-2"></i>
@@ -106,9 +106,9 @@
 
       <div class="col-12 col-lg-6">
         <div class="card shadow-sm h-100 border-0 bg-body-tertiary">
-          <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center py-3">
+          <div class="card-header bg-secondary-subtle border-bottom d-flex justify-content-between align-items-center py-3">
             <h5 class="mb-0 fw-bold text-success d-flex align-items-center gap-2">
-              <i class="bi bi-arrow-up-circle-fill"></i> Revenue Categories
+              <i class="bi bi-arrow-up-circle-fill"></i> Income Categories
               <span class="badge bg-success rounded-pill">{{ incomeCategories().length }}</span>
             </h5>
             <button
@@ -121,7 +121,7 @@
             </button>
           </div>
 
-          <div class="card-body">
+          <div class="card-body bg-secondary-subtle">
             @if (incomeCategories().length === 0) {
               <div class="text-center text-body-secondary py-4">
                 <i class="bi bi-inbox fs-1 d-block mb-2"></i>
@@ -201,7 +201,7 @@
                 class="badge"
                 [ngClass]="categoryForm.get('type')?.value === 'income' ? 'bg-success' : 'bg-danger'"
               >
-                {{ categoryForm.get('type')?.value === 'income' ? 'Revenue' : 'Expense' }}
+                {{ categoryForm.get('type')?.value === 'income' ? 'Income' : 'Expense' }}
               </span>
             </div>
           </div>
